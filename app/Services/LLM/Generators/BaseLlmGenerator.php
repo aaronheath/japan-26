@@ -16,6 +16,15 @@ use Prism\Prism\Text\Response;
 
 abstract class BaseLlmGenerator
 {
+    /** @var array<string, class-string<BaseLlmGenerator>> */
+    protected static array $slugToGenerator = [
+        'sightseeing' => Sightseeing::class,
+        'eating' => Eating::class,
+        'wrestling' => Wrestling::class,
+        'travel-domestic-japan' => TravelDomestic::class,
+        'travel-international' => TravelInternational::class,
+    ];
+
     protected LlmModels $usedLlmProviderName;
 
     protected PromptVersion $usedSystemPromptVersion;
@@ -76,6 +85,25 @@ abstract class BaseLlmGenerator
     }
 
     abstract protected function promptSlug(): string;
+
+    /**
+     * @return array<int, array{variable: string, description: string, example: string}>
+     */
+    abstract public static function promptArgDefinitions(): array;
+
+    /**
+     * @return array<int, array{variable: string, description: string, example: string}>
+     */
+    public static function argDefinitionsForSlug(string $slug): array
+    {
+        $generatorClass = static::$slugToGenerator[$slug] ?? null;
+
+        if (! $generatorClass) {
+            return [];
+        }
+
+        return $generatorClass::promptArgDefinitions();
+    }
 
     protected function promptArgs(): array
     {

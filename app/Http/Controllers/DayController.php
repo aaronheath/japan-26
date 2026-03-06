@@ -8,6 +8,7 @@ use App\Models\Day;
 use App\Models\DayActivity;
 use App\Models\Project;
 use App\Models\Prompt;
+use App\Services\LLM\Generators\BaseLlmGenerator;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -126,6 +127,7 @@ class DayController extends Controller
             'system_prompt_content' => $taskPrompt->systemPrompt?->activeVersion?->content,
             'task_prompt_content' => $taskPrompt->activeVersion->content,
             'supplementary_content' => $supplementary?->activeVersion?->content,
+            'arg_definitions' => BaseLlmGenerator::argDefinitionsForSlug($taskSlug),
         ];
     }
 

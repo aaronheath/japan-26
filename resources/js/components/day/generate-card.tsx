@@ -1,3 +1,4 @@
+import { type PromptArgDefinition, PromptArgDefinitionsTable } from '@/components/prompt-arg-definitions-table';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,6 +16,7 @@ interface PromptData {
     system_prompt_content?: string | null;
     task_prompt_content: string;
     supplementary_content?: string | null;
+    arg_definitions: PromptArgDefinition[];
 }
 
 interface GenerateCardProps {
@@ -142,6 +144,10 @@ export function GenerateCard({ projectId, dayId, dayNumber, type, modelId, promp
                         </AlertDescription>
                     </Alert>
                 </div>
+
+                {promptData.arg_definitions && promptData.arg_definitions.length > 0 && (
+                    <PromptArgDefinitionsTable definitions={promptData.arg_definitions} />
+                )}
 
                 <Button onClick={handleGenerate} disabled={isLoading} className="w-full">
                     <RefreshCw className={`mr-2 size-4 ${isLoading ? 'animate-spin' : ''}`} />
