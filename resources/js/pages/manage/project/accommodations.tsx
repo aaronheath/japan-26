@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
-import { formatDate } from '@/lib/utils';
+import { formatDate, formatLocation } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Transition } from '@headlessui/react';
 import { Form, Head, router } from '@inertiajs/react';
@@ -16,6 +16,8 @@ interface AccommodationInfo {
     id: number;
     venue_id: number;
     venue_name: string;
+    city_name: string | null;
+    state_name: string | null;
 }
 
 interface DayItem {
@@ -29,6 +31,8 @@ interface VenueOption {
     id: number;
     name: string;
     type: string;
+    city_name: string | null;
+    state_name: string | null;
 }
 
 interface AccommodationsProps {
@@ -98,7 +102,15 @@ export default function Accommodations({ project, days, venues }: Accommodations
 
                                     {day.accommodation ? (
                                         <div className="flex items-center gap-2">
-                                            <span className="text-sm">{day.accommodation.venue_name}</span>
+                                            <span className="text-sm">
+                                                {day.accommodation.venue_name}
+                                                {day.accommodation.city_name && (
+                                                    <span className="text-muted-foreground">
+                                                        {' - '}
+                                                        {formatLocation(day.accommodation.city_name, day.accommodation.state_name)}
+                                                    </span>
+                                                )}
+                                            </span>
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
@@ -142,7 +154,7 @@ export default function Accommodations({ project, days, venues }: Accommodations
                                                         <option value="">Select venue</option>
                                                         {venues.map((v) => (
                                                             <option key={v.id} value={v.id}>
-                                                                {v.name} ({v.type})
+                                                                {v.name} ({v.type}){v.city_name ? ` - ${formatLocation(v.city_name, v.state_name)}` : ''}
                                                             </option>
                                                         ))}
                                                     </select>

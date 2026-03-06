@@ -6,6 +6,7 @@ use App\Models\Day;
 use App\Models\DayActivity;
 use App\Models\Project;
 use App\Models\ProjectVersion;
+use App\Models\State;
 use App\Models\User;
 use App\Models\Venue;
 
@@ -23,6 +24,40 @@ it('can list activities for a project', function () {
     $response = $this->actingAs($user)->get(route('manage.project.activities.index', $project));
 
     $response->assertOk();
+});
+
+it('returns state names in activity index with city', function () {
+    $user = User::factory()->create();
+    $project = Project::factory()->create();
+    $version = ProjectVersion::factory()->for($project)->create();
+    $state = State::factory()->create();
+    $city = City::factory()->for($state)->create();
+    $day = Day::factory()->for($version, 'version')->create(['number' => 1]);
+    DayActivity::factory()->sightseeing()->create(['day_id' => $day->id, 'city_id' => $city->id]);
+
+    $response = $this->actingAs($user)->get(route('manage.project.activities.index', $project));
+
+    $response->assertOk();
+    $days = $response->original->getData()['page']['props']['days'];
+    expect($days[0]['activities'][0]['state_name'])->toBe($state->name);
+});
+
+it('returns state names in activity index with venue', function () {
+    $user = User::factory()->create();
+    $project = Project::factory()->create();
+    $version = ProjectVersion::factory()->for($project)->create();
+    $state = State::factory()->create();
+    $city = City::factory()->for($state)->create();
+    $venue = Venue::factory()->for($city)->create();
+    $day = Day::factory()->for($version, 'version')->create(['number' => 1]);
+    DayActivity::factory()->create(['day_id' => $day->id, 'venue_id' => $venue->id, 'city_id' => null]);
+
+    $response = $this->actingAs($user)->get(route('manage.project.activities.index', $project));
+
+    $response->assertOk();
+    $days = $response->original->getData()['page']['props']['days'];
+    expect($days[0]['activities'][0]['city_name'])->toBe($city->name);
+    expect($days[0]['activities'][0]['state_name'])->toBe($state->name);
 });
 
 it('can create an activity for a day with a city', function () {

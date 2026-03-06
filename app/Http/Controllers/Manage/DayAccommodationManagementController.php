@@ -20,7 +20,7 @@ class DayAccommodationManagementController extends Controller
 
         $days = $latestVersion
             ? $latestVersion->days()
-                ->with(['accommodation.venue'])
+                ->with(['accommodation.venue.city.state'])
                 ->orderBy('number')
                 ->get()
                 ->map(fn ($day) => [
@@ -31,6 +31,8 @@ class DayAccommodationManagementController extends Controller
                         'id' => $day->accommodation->id,
                         'venue_id' => $day->accommodation->venue_id,
                         'venue_name' => $day->accommodation->venue->name,
+                        'city_name' => $day->accommodation->venue->city->name,
+                        'state_name' => $day->accommodation->venue->city->state?->name,
                     ] : null,
                 ])
             : collect();
@@ -38,7 +40,13 @@ class DayAccommodationManagementController extends Controller
         return Inertia::render('manage/project/accommodations', [
             'project' => ['id' => $project->id, 'name' => $project->name],
             'days' => $days,
-            'venues' => Venue::query()->orderBy('name')->get(['id', 'name', 'type']),
+            'venues' => Venue::query()->with('city.state')->orderBy('name')->get()->map(fn (Venue $venue) => [
+                'id' => $venue->id,
+                'name' => $venue->name,
+                'type' => $venue->type->value,
+                'city_name' => $venue->city->name,
+                'state_name' => $venue->city->state?->name,
+            ]),
         ]);
     }
 

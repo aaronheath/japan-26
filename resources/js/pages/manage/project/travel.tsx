@@ -6,7 +6,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
-import { formatDate } from '@/lib/utils';
+import { formatDate, formatLocation } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Transition } from '@headlessui/react';
 import { Form, Head, router } from '@inertiajs/react';
@@ -18,7 +18,9 @@ interface TravelInfo {
     start_city_id: number;
     end_city_id: number;
     start_city_name: string;
+    start_state_name: string | null;
     end_city_name: string;
+    end_state_name: string | null;
     overnight: boolean;
 }
 
@@ -32,6 +34,7 @@ interface DayItem {
 interface CityOption {
     id: number;
     name: string;
+    state_name: string | null;
 }
 
 interface TravelProps {
@@ -106,7 +109,8 @@ export default function Travel({ project, days, cities }: TravelProps) {
                                     {day.travel ? (
                                         <div className="flex items-center gap-2">
                                             <span className="text-sm">
-                                                {day.travel.start_city_name} → {day.travel.end_city_name}
+                                                {formatLocation(day.travel.start_city_name, day.travel.start_state_name)} →{' '}
+                                                {formatLocation(day.travel.end_city_name, day.travel.end_state_name)}
                                                 {day.travel.overnight && ' (overnight)'}
                                             </span>
                                             <Button
@@ -153,7 +157,7 @@ export default function Travel({ project, days, cities }: TravelProps) {
                                                             <option value="">Select city</option>
                                                             {cities.map((c) => (
                                                                 <option key={c.id} value={c.id}>
-                                                                    {c.name}
+                                                                    {formatLocation(c.name, c.state_name)}
                                                                 </option>
                                                             ))}
                                                         </select>
@@ -170,7 +174,7 @@ export default function Travel({ project, days, cities }: TravelProps) {
                                                             <option value="">Select city</option>
                                                             {cities.map((c) => (
                                                                 <option key={c.id} value={c.id}>
-                                                                    {c.name}
+                                                                    {formatLocation(c.name, c.state_name)}
                                                                 </option>
                                                             ))}
                                                         </select>

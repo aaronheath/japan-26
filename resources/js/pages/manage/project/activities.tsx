@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
-import { formatDate } from '@/lib/utils';
+import { formatDate, formatLocation } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Transition } from '@headlessui/react';
 import { Form, Head, router } from '@inertiajs/react';
@@ -19,6 +19,7 @@ interface ActivityInfo {
     city_id: number | null;
     venue_name: string | null;
     city_name: string | null;
+    state_name: string | null;
 }
 
 interface DayItem {
@@ -28,9 +29,17 @@ interface DayItem {
     activities: ActivityInfo[];
 }
 
-interface OptionItem {
+interface CityOption {
     id: number;
     name: string;
+    state_name: string | null;
+}
+
+interface VenueOption {
+    id: number;
+    name: string;
+    city_name: string | null;
+    state_name: string | null;
 }
 
 interface TypeOption {
@@ -41,8 +50,8 @@ interface TypeOption {
 interface ActivitiesProps {
     project: { id: number; name: string };
     days: DayItem[];
-    cities: OptionItem[];
-    venues: OptionItem[];
+    cities: CityOption[];
+    venues: VenueOption[];
     activityTypes: TypeOption[];
 }
 
@@ -127,7 +136,7 @@ export default function Activities({ project, days, cities, venues, activityType
                                                 <span className="text-sm">
                                                     <span className="font-medium capitalize">{activity.type}</span>
                                                     {activity.venue_name && ` - ${activity.venue_name}`}
-                                                    {activity.city_name && ` (${activity.city_name})`}
+                                                    {activity.city_name && ` (${formatLocation(activity.city_name, activity.state_name)})`}
                                                 </span>
                                                 <div className="flex gap-1">
                                                     <Button
@@ -188,7 +197,7 @@ export default function Activities({ project, days, cities, venues, activityType
                                                             <option value="">None</option>
                                                             {venues.map((v) => (
                                                                 <option key={v.id} value={v.id}>
-                                                                    {v.name}
+                                                                    {v.name}{v.city_name ? ` - ${formatLocation(v.city_name, v.state_name)}` : ''}
                                                                 </option>
                                                             ))}
                                                         </select>
@@ -204,7 +213,7 @@ export default function Activities({ project, days, cities, venues, activityType
                                                             <option value="">None</option>
                                                             {cities.map((c) => (
                                                                 <option key={c.id} value={c.id}>
-                                                                    {c.name}
+                                                                    {formatLocation(c.name, c.state_name)}
                                                                 </option>
                                                             ))}
                                                         </select>

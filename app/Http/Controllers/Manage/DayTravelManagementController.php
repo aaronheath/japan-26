@@ -20,7 +20,7 @@ class DayTravelManagementController extends Controller
 
         $days = $latestVersion
             ? $latestVersion->days()
-                ->with(['travel.startCity', 'travel.endCity'])
+                ->with(['travel.startCity.state', 'travel.endCity.state'])
                 ->orderBy('number')
                 ->get()
                 ->map(fn ($day) => [
@@ -32,7 +32,9 @@ class DayTravelManagementController extends Controller
                         'start_city_id' => $day->travel->start_city_id,
                         'end_city_id' => $day->travel->end_city_id,
                         'start_city_name' => $day->travel->startCity->name,
+                        'start_state_name' => $day->travel->startCity->state?->name,
                         'end_city_name' => $day->travel->endCity->name,
+                        'end_state_name' => $day->travel->endCity->state?->name,
                         'overnight' => (bool) $day->travel->overnight,
                     ] : null,
                 ])
@@ -41,7 +43,11 @@ class DayTravelManagementController extends Controller
         return Inertia::render('manage/project/travel', [
             'project' => ['id' => $project->id, 'name' => $project->name],
             'days' => $days,
-            'cities' => City::query()->orderBy('name')->get(['id', 'name']),
+            'cities' => City::query()->with('state')->orderBy('name')->get()->map(fn (City $city) => [
+                'id' => $city->id,
+                'name' => $city->name,
+                'state_name' => $city->state?->name,
+            ]),
         ]);
     }
 
