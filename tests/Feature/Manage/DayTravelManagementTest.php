@@ -5,6 +5,7 @@ use App\Models\Day;
 use App\Models\DayTravel;
 use App\Models\Project;
 use App\Models\ProjectVersion;
+use App\Models\State;
 use App\Models\User;
 
 it('requires authentication to list travel', function () {
@@ -21,6 +22,42 @@ it('can list travel for a project', function () {
     $response = $this->actingAs($user)->get(route('manage.project.travel.index', $project));
 
     $response->assertOk();
+});
+
+it('returns state names in travel index', function () {
+    $user = User::factory()->create();
+    $project = Project::factory()->create();
+    $version = ProjectVersion::factory()->for($project)->create();
+    $state = State::factory()->create();
+    $startCity = City::factory()->for($state)->create();
+    $endCity = City::factory()->for($state)->create();
+    $day = Day::factory()->for($version, 'version')->create(['number' => 1]);
+    DayTravel::factory()->create([
+        'day_id' => $day->id,
+        'start_city_id' => $startCity->id,
+        'end_city_id' => $endCity->id,
+    ]);
+
+    $response = $this->actingAs($user)->get(route('manage.project.travel.index', $project));
+
+    $response->assertOk();
+    $days = $response->original->getData()['page']['props']['days'];
+    expect($days[0]['travel']['start_state_name'])->toBe($state->name);
+    expect($days[0]['travel']['end_state_name'])->toBe($state->name);
+});
+
+it('returns state names in cities dropdown', function () {
+    $user = User::factory()->create();
+    $project = Project::factory()->create();
+    ProjectVersion::factory()->for($project)->create();
+    $state = State::factory()->create();
+    City::factory()->for($state)->create();
+
+    $response = $this->actingAs($user)->get(route('manage.project.travel.index', $project));
+
+    $response->assertOk();
+    $cities = $response->original->getData()['page']['props']['cities'];
+    expect($cities[0]['state_name'])->toBe($state->name);
 });
 
 it('can create travel for a day', function () {

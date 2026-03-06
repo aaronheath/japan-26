@@ -1,9 +1,11 @@
 <?php
 
+use App\Models\City;
 use App\Models\Day;
 use App\Models\DayAccommodation;
 use App\Models\Project;
 use App\Models\ProjectVersion;
+use App\Models\State;
 use App\Models\User;
 use App\Models\Venue;
 
@@ -21,6 +23,40 @@ it('can list accommodations for a project', function () {
     $response = $this->actingAs($user)->get(route('manage.project.accommodations.index', $project));
 
     $response->assertOk();
+});
+
+it('returns city and state names in accommodation index', function () {
+    $user = User::factory()->create();
+    $project = Project::factory()->create();
+    $version = ProjectVersion::factory()->for($project)->create();
+    $state = State::factory()->create();
+    $city = City::factory()->for($state)->create();
+    $venue = Venue::factory()->for($city)->create();
+    $day = Day::factory()->for($version, 'version')->create(['number' => 1]);
+    DayAccommodation::factory()->create(['day_id' => $day->id, 'venue_id' => $venue->id]);
+
+    $response = $this->actingAs($user)->get(route('manage.project.accommodations.index', $project));
+
+    $response->assertOk();
+    $days = $response->original->getData()['page']['props']['days'];
+    expect($days[0]['accommodation']['city_name'])->toBe($city->name);
+    expect($days[0]['accommodation']['state_name'])->toBe($state->name);
+});
+
+it('returns city and state names in venues dropdown', function () {
+    $user = User::factory()->create();
+    $project = Project::factory()->create();
+    ProjectVersion::factory()->for($project)->create();
+    $state = State::factory()->create();
+    $city = City::factory()->for($state)->create();
+    Venue::factory()->for($city)->create();
+
+    $response = $this->actingAs($user)->get(route('manage.project.accommodations.index', $project));
+
+    $response->assertOk();
+    $venues = $response->original->getData()['page']['props']['venues'];
+    expect($venues[0]['city_name'])->toBe($city->name);
+    expect($venues[0]['state_name'])->toBe($state->name);
 });
 
 it('can create an accommodation for a day', function () {

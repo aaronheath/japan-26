@@ -52,6 +52,11 @@ export function formatDate(dateString: string): string {
     return `${weekday} ${dayNum} ${monthStr} '${yearStr}`;
 }
 
+export function formatLocation(city?: string | null, state?: string | null): string {
+    if (!city) return '';
+    return state ? `${city}, ${state}` : city;
+}
+
 export function formatLocalDateTime(utcTimestamp: string): string {
     const date = new Date(utcTimestamp);
 
