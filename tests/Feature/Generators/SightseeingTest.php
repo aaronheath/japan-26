@@ -29,8 +29,10 @@ it('returns correct prompt args with activity', function () {
     $reflection = new ReflectionMethod($generator, 'promptArgs');
     $args = $reflection->invoke($generator);
 
-    expect($args)->toHaveKeys(['city', 'date'])
-        ->and($args['city']->id)->toBe($city->id)
+    expect($args)->toHaveKeys(['cityName', 'stateName', 'countryName', 'date'])
+        ->and($args['cityName'])->toBe($city->name)
+        ->and($args['stateName'])->toBe($state->name)
+        ->and($args['countryName'])->toBe($country->name)
         ->and($args['date'])->toBe('2026-04-01');
 });
 
@@ -44,9 +46,11 @@ it('returns correct prompt args with city only', function () {
     $reflection = new ReflectionMethod($generator, 'promptArgs');
     $args = $reflection->invoke($generator);
 
-    expect($args)->toHaveKeys(['city'])
+    expect($args)->toHaveKeys(['cityName', 'stateName', 'countryName'])
         ->and($args)->not->toHaveKey('date')
-        ->and($args['city']->id)->toBe($city->id);
+        ->and($args['cityName'])->toBe($city->name)
+        ->and($args['stateName'])->toBe($state->name)
+        ->and($args['countryName'])->toBe($country->name);
 });
 
 it('syncs to activity and city models', function () {

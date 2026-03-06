@@ -66,35 +66,35 @@ class PromptSeeder extends Seeder
             [
                 'name' => 'Sightseeing',
                 'slug' => 'sightseeing',
-                'description' => 'Task prompt for generating city sightseeing attraction recommendations. Variables: $city (City model), $date (optional date string).',
+                'description' => 'Task prompt for generating city sightseeing attraction recommendations.',
                 'type' => PromptType::Task,
                 'content' => $this->sightseeingContent(),
             ],
             [
                 'name' => 'Wrestling',
                 'slug' => 'wrestling',
-                'description' => 'Task prompt for generating wrestling event and venue recommendations. Variables: $city (City model), $date (optional date string).',
+                'description' => 'Task prompt for generating wrestling event and venue recommendations.',
                 'type' => PromptType::Task,
                 'content' => $this->wrestlingContent(),
             ],
             [
                 'name' => 'Eating',
                 'slug' => 'eating',
-                'description' => 'Task prompt for generating restaurant and dining recommendations. Variables: $city (City model), $date (optional date string).',
+                'description' => 'Task prompt for generating restaurant and dining recommendations.',
                 'type' => PromptType::Task,
                 'content' => $this->eatingContent(),
             ],
             [
                 'name' => 'Travel Domestic Japan',
                 'slug' => 'travel-domestic-japan',
-                'description' => 'Task prompt for generating domestic Japan travel recommendations. Variables: $startCity (City model), $endCity (City model), $overnight (bool), $date (date string).',
+                'description' => 'Task prompt for generating domestic Japan travel recommendations.',
                 'type' => PromptType::Task,
                 'content' => $this->travelDomesticJapanContent(),
             ],
             [
                 'name' => 'Travel International',
                 'slug' => 'travel-international',
-                'description' => 'Task prompt for generating international travel recommendations. Variables: $startCity (City model), $endCity (City model), $overnight (bool), $date (date string).',
+                'description' => 'Task prompt for generating international travel recommendations.',
                 'type' => PromptType::Task,
                 'content' => $this->travelInternationalContent(),
             ],
@@ -125,9 +125,9 @@ BLADE;
     protected function sightseeingContent(): string
     {
         return <<<'BLADE'
-You are to provide a list of the top sightseeing attractions in {{ $city->name }}, {{ $city->state->name }}, {{ $city->state->country->name }}.
+You are to provide a list of the top sightseeing attractions in {{ $cityName }}, {{ $stateName }}, {{ $countryName }}.
 
-@if($date)
+@if(isset($date) && $date)
     The sightseeing is expected to take place around {{ $date }}.
 @endif
 
@@ -166,9 +166,9 @@ BLADE;
     protected function wrestlingContent(): string
     {
         return <<<'BLADE'
-You are to provide detailed information about professional wrestling events and venues in {{ $city->name }}, {{ $city->state->name }}, {{ $city->state->country->name }}.
+You are to provide detailed information about professional wrestling events and venues in {{ $cityName }}, {{ $stateName }}, {{ $countryName }}.
 
-@if($date)
+@if(isset($date) && $date)
     The visit is expected to take place around {{ $date }}.
 @endif
 
@@ -211,9 +211,9 @@ BLADE;
     protected function eatingContent(): string
     {
         return <<<'BLADE'
-You are to provide restaurant and dining recommendations in {{ $city->name }}, {{ $city->state->name }}, {{ $city->state->country->name }}.
+You are to provide restaurant and dining recommendations in {{ $cityName }}, {{ $stateName }}, {{ $countryName }}.
 
-@if($date)
+@if(isset($date) && $date)
     The dining is expected to take place around {{ $date }}.
 @endif
 
@@ -258,8 +258,8 @@ BLADE;
     {
         return <<<'BLADE'
 You are to provide recommended travel options for domestic travel between
-{{ $startCity->name }}, {{ $startCity->state->name }}, {{ $startCity->state->country->name }} and
-{{ $endCity->name }}, {{ $endCity->state->name }}, {{ $endCity->state->country->name }}.
+{{ $startCityName }}, {{ $startStateName }}, {{ $startCountryName }} and
+{{ $endCityName }}, {{ $endStateName }}, {{ $endCountryName }}.
 
 The journey is to start on {{ $date }} and should take place {{ $overnight ? 'overnight' : 'during the day' }}.
 
@@ -280,8 +280,8 @@ BLADE;
     {
         return <<<'BLADE'
 You are to provide recommended travel options for international travel between
-{{ $startCity->name }}, {{ $startCity->state->name }}, {{ $startCity->state->country->name }} and
-{{ $endCity->name }}, {{ $endCity->state->name }}, {{ $endCity->state->country->name }}.
+{{ $startCityName }}, {{ $startStateName }}, {{ $startCountryName }} and
+{{ $endCityName }}, {{ $endStateName }}, {{ $endCountryName }}.
 
 The journey is to start on {{ $date }} and should take place {{ $overnight ? 'overnight' : 'during the day' }}.
 

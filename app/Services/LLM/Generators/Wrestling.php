@@ -39,17 +39,30 @@ class Wrestling extends BaseLlmGenerator
         return 'wrestling';
     }
 
+    public static function promptArgDefinitions(): array
+    {
+        return [
+            ['variable' => 'cityName', 'description' => 'Name of the city', 'example' => 'Tokyo'],
+            ['variable' => 'stateName', 'description' => 'Name of the state or prefecture', 'example' => 'Tokyo'],
+            ['variable' => 'countryName', 'description' => 'Name of the country', 'example' => 'Japan'],
+            ['variable' => 'date', 'description' => 'Date of the activity (YYYY-MM-DD format, may not be set)', 'example' => '2026-04-15'],
+        ];
+    }
+
     protected function promptArgs(): array
     {
-        if (isset($this->city)) {
-            return [
-                'city' => $this->city,
-            ];
+        $city = isset($this->city) ? $this->city : $this->activity->useCity();
+
+        $args = [
+            'cityName' => $city->name,
+            'stateName' => $city->state->name,
+            'countryName' => $city->state->country->name,
+        ];
+
+        if (! isset($this->city)) {
+            $args['date'] = $this->activity->day->date->toDateString();
         }
 
-        return [
-            'city' => $this->activity->useCity(),
-            'date' => $this->activity->day->date->toDateString(),
-        ];
+        return $args;
     }
 }

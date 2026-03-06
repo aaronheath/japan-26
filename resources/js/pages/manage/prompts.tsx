@@ -1,6 +1,7 @@
 import { revert, store, update } from '@/actions/App/Http/Controllers/Manage/PromptController';
 import HeadingSmall from '@/components/heading-small';
 import InputError from '@/components/input-error';
+import { type PromptArgDefinition, PromptArgDefinitionsTable } from '@/components/prompt-arg-definitions-table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -35,6 +36,7 @@ interface Prompt {
     system_prompt: { id: number; name: string } | null;
     versions: PromptVersion[];
     versions_count: number;
+    arg_definitions: PromptArgDefinition[];
 }
 
 interface SystemPromptOption {
@@ -386,6 +388,10 @@ export default function Prompts({ prompts, systemPrompts }: PromptsProps) {
                             />
                             <InputError message={editErrors.content} />
                         </div>
+
+                        {editPrompt?.arg_definitions && editPrompt.arg_definitions.length > 0 && (
+                            <PromptArgDefinitionsTable definitions={editPrompt.arg_definitions} />
+                        )}
 
                         <div className="grid gap-2">
                             <Label htmlFor="edit-change-notes">Change Notes (optional)</Label>
