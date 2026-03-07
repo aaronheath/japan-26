@@ -6,6 +6,7 @@ use App\Enums\DayActivities;
 use App\Models\City;
 use App\Models\Project;
 use App\Models\ProjectVersion;
+use App\Models\Venue;
 use Illuminate\Database\Seeder;
 
 class Japan26Seeder extends Seeder
@@ -21,6 +22,7 @@ class Japan26Seeder extends Seeder
         $this->createDays();
         $this->createDayTravel();
         $this->createDayActivities();
+        $this->createDayAccommodations();
     }
 
     protected function createProject()
@@ -55,194 +57,86 @@ class Japan26Seeder extends Seeder
         }
     }
 
-    protected function createDayTravel()
+    protected function createDayTravel(): void
     {
         $travelDays = [
-            [
-                // Day 1 - International Travel
+            1 => [
                 'start_city' => 'Adelaide',
-                'end_city' => 'Bunkyo', // Tokyo - Korakuen Hall
+                'end_city' => 'Ota City',
+                'overnight' => false,
             ],
-            [
-                // Day 2
-                'start_city' => '',
-                'end_city' => '',
-            ],
-            [
-                // Day 3
-                'start_city' => '',
-                'end_city' => '',
-            ],
-            [
-                // Day 4
-                'start_city' => 'Bunkyo',
-                'end_city' => 'Suita',
-            ],
-            [
-                // Day 5
-                'start_city' => '',
-                'end_city' => '',
-            ],
-            [
-                // Day 6
-                'start_city' => '',
-                'end_city' => '',
-            ],
-            [
-                // Day 7
-                'start_city' => '',
-                'end_city' => '',
-            ],
-            [
-                // Day 8
-                'start_city' => '',
-                'end_city' => '',
-            ],
-            [
-                // Day 9
-                'start_city' => '',
-                'end_city' => '',
-            ],
-            [
-                // Day 10
-                'start_city' => '',
-                'end_city' => '',
-            ],
-            [
-                // Day 11
-                'start_city' => '',
-                'end_city' => '',
-            ],
-            [
-                // Day 12
-                'start_city' => '',
-                'end_city' => '',
-            ],
-            [
-                // Day 13
-                'start_city' => '',
-                'end_city' => '',
-            ],
-            [
-                // Day 14
-                'start_city' => '',
-                'end_city' => '',
-            ],
-            [
-                // Day 15
-                'start_city' => '',
-                'end_city' => '',
-            ],
-            [
-                // Day 16
-                'start_city' => '',
-                'end_city' => '',
-            ],
-            [
-                // Day 17
-                'start_city' => '',
-                'end_city' => '',
-            ],
-            [
-                // Day 18
-                'start_city' => '',
-                'end_city' => '',
-            ],
-            [
-                // Day 19
-                'start_city' => '',
-                'end_city' => '',
-            ],
-            [
-                // Day 20 - International Travel (Overnight)
-                'start_city' => 'Bunkyo',
+            22 => [
+                'start_city' => 'Ota City',
                 'end_city' => 'Adelaide',
-                'overnight' => true,
+                'overnight' => false,
             ],
         ];
 
-        collect($travelDays)->each(function ($day, $i) {
-            if (empty($day['start_city']) || empty($day['end_city'])) {
-                return;
-            }
+        foreach ($travelDays as $dayNumber => $travel) {
+            $startCity = City::where('name', $travel['start_city'])->first();
+            $endCity = City::where('name', $travel['end_city'])->first();
 
-            $startCity = City::where('name', $day['start_city'])->first();
-            $endCity = City::where('name', $day['end_city'])->first();
-
-            if (! $startCity || ! $endCity) {
-                return;
-            }
-
-            $this->version->days()->where('number', $i + 1)->first()->travel()->updateOrCreate(
+            $this->version->days()->where('number', $dayNumber)->first()->travel()->updateOrCreate(
                 [],
                 [
                     'start_city_id' => $startCity->id,
                     'end_city_id' => $endCity->id,
-                    'overnight' => $day['overnight'] ?? false,
+                    'overnight' => $travel['overnight'],
                 ]
             );
-        });
+        }
     }
 
-    protected function createDayActivities()
+    protected function createDayActivities(): void
     {
         $activities = [
-            // Day 1
-            [],
-            // Day 2
-            [
-                [
-                    'type' => DayActivities::SIGHTSEEING,
-                ],
+            1 => [
+                ['type' => DayActivities::EATING, 'venue' => 'Hotel JAL City Haneda Tokyo'],
             ],
-            // Day 3
-            [],
-            // Day 4
-            [],
-            // Day 5
-            [],
-            // Day 6
-            [],
-            // Day 7
-            [],
-            // Day 8
-            [],
-            // Day 9
-            [],
-            // Day 10
-            [],
-            // Day 11
-            [],
-            // Day 12
-            [],
-            // Day 13
-            [],
-            // Day 14
-            [],
-            // Day 15
-            [],
-            // Day 16
-            [],
-            // Day 17
-            [],
-            // Day 18
-            [],
-            // Day 19
-            [],
-            // Day 20
-            [],
+            15 => [
+                ['type' => DayActivities::SIGHTSEEING, 'city' => 'Sumida City'],
+                ['type' => DayActivities::EATING, 'venue' => 'APA Hotel & Resort Ryogoku Ekiame Tower'],
+                ['type' => DayActivities::WRESTLING, 'venue' => 'Ryogoku Kokugikan Sumo Arena'],
+            ],
+            16 => [
+                ['type' => DayActivities::SIGHTSEEING, 'city' => 'Sumida City'],
+                ['type' => DayActivities::EATING, 'venue' => 'APA Hotel & Resort Ryogoku Ekiame Tower', 'city' => 'Sumida City'],
+                ['type' => DayActivities::WRESTLING, 'venue' => 'Ryogoku Kokugikan Sumo Arena'],
+            ],
         ];
 
-        collect($activities)->each(function ($dayActivities, $i) {
+        foreach ($activities as $dayNumber => $dayActivities) {
+            $day = $this->version->days()->where('number', $dayNumber)->first();
+
             foreach ($dayActivities as $activity) {
-                $this->version->days()->where('number', $i + 1)->first()->activities()->updateOrCreate(
-                    [
-                        'type' => $activity['type'],
-                        'venue_id' => $activity['venue_id'] ?? null,
-                        'city_id' => $activity['city_id'] ?? null,
-                    ]
-                );
+                $venueId = isset($activity['venue']) ? Venue::where('name', $activity['venue'])->first()->id : null;
+                $cityId = isset($activity['city']) ? City::where('name', $activity['city'])->first()->id : null;
+
+                $day->activities()->updateOrCreate([
+                    'type' => $activity['type'],
+                    'venue_id' => $venueId,
+                    'city_id' => $cityId,
+                ]);
             }
-        });
+        }
+    }
+
+    protected function createDayAccommodations(): void
+    {
+        $accommodations = [
+            1 => 'Hotel JAL City Haneda Tokyo',
+            15 => 'APA Hotel & Resort Ryogoku Ekiame Tower',
+            16 => 'APA Hotel & Resort Ryogoku Ekiame Tower',
+            21 => 'Hotel JAL City Haneda Tokyo',
+        ];
+
+        foreach ($accommodations as $dayNumber => $venueName) {
+            $venue = Venue::where('name', $venueName)->first();
+
+            $this->version->days()->where('number', $dayNumber)->first()->accommodation()->updateOrCreate(
+                [],
+                ['venue_id' => $venue->id]
+            );
+        }
     }
 }

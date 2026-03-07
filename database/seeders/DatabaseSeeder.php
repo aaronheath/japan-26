@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Country;
 use App\Models\User;
+use App\Models\Venue;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -23,7 +24,7 @@ class DatabaseSeeder extends Seeder
         ['name' => 'Sapporo', 'state' => 'Hokkaido'],
         ['name' => 'Sendai', 'state' => 'Miyagi'],
         ['name' => 'Nagaoka', 'state' => 'Niigata'],
-        ['name' => 'Ota', 'state' => 'Tokyo'],
+        ['name' => 'Ota City', 'state' => 'Tokyo'],
         ['name' => 'Nagoya', 'state' => 'Aichi'],
         ['name' => 'Suita', 'state' => 'Osaka'],
         ['name' => 'Takamatsu', 'state' => 'Kagawa'],
@@ -35,14 +36,14 @@ class DatabaseSeeder extends Seeder
         ['name' => 'Takasaki', 'state' => 'Gunma'],
         ['name' => 'Hamamatsu', 'state' => 'Shizuoka'],
         ['name' => 'Koto', 'state' => 'Tokyo'],
-        //        ['name' => '', 'state' => ''],
+        ['name' => 'Sumida City', 'state' => 'Tokyo'],
     ];
 
     const JAPAN_WRESTLING_VENUES = [
         ['name' => 'Hokkai Kitayell', 'city' => 'Sapporo'],
         ['name' => 'Sendai Sun Plaza Hall', 'city' => 'Sendai'],
         ['name' => 'City Hall Plaza Aore Nagaoka', 'city' => 'Nagaoka'],
-        ['name' => 'Ota City General Gymnasium', 'city' => 'Ota'],
+        ['name' => 'Ota City General Gymnasium', 'city' => 'Ota City'],
         ['name' => 'Port Messe Nagoya', 'city' => 'Nagoya'],
         ['name' => 'Yamato Arena', 'city' => 'Suita'],
         ['name' => 'Sun Messe Kagawa', 'city' => 'Takamatsu'],
@@ -54,6 +55,12 @@ class DatabaseSeeder extends Seeder
         ['name' => 'G Messe Gunma', 'city' => 'Takasaki'],
         ['name' => 'Act City Hamamatsu', 'city' => 'Hamamatsu'],
         ['name' => 'Ariake Arena', 'city' => 'Koto'],
+        ['name' => 'Ryogoku Kokugikan Sumo Arena', 'city' => 'Sumida City'],
+    ];
+
+    const JAPAN_HOTEL_VENUES = [
+        ['name' => 'Hotel JAL City Haneda Tokyo', 'city' => 'Ota City'],
+        ['name' => 'APA Hotel & Resort Ryogoku Ekiame Tower', 'city' => 'Sumida City'],
     ];
 
     public function run(): void
@@ -62,6 +69,8 @@ class DatabaseSeeder extends Seeder
         $this->countries();
         $this->statesAndCities();
         $this->wrestlingVenues();
+        $this->hotelVenues();
+        $this->venueAddresses();
         $this->japan26Project();
 
         $this->call([PromptSeeder::class]);
@@ -144,7 +153,69 @@ class DatabaseSeeder extends Seeder
         });
     }
 
-    protected function japan26Project()
+    protected function hotelVenues(): void
+    {
+        $japan = Country::where('name', 'Japan')->first();
+
+        collect(self::JAPAN_HOTEL_VENUES)->each(function ($venue) use (&$japan) {
+            $city = $japan->cities()->where('name', $venue['city'])->first();
+
+            $city->venues()->updateOrCreate([
+                'type' => 'hotel',
+                'name' => $venue['name'],
+            ]);
+        });
+    }
+
+    protected function venueAddresses(): void
+    {
+        $japan = Country::where('name', 'Japan')->first();
+        $tokyo = $japan->states()->where('name', 'Tokyo')->first();
+
+        $addresses = [
+            [
+                'venue' => 'Hotel JAL City Haneda Tokyo',
+                'city' => 'Ota City',
+                'postcode' => '144-0042',
+                'line_1' => '11',
+                'latitude' => 35.5517048,
+                'longitude' => 139.7480092,
+            ],
+            [
+                'venue' => 'APA Hotel & Resort Ryogoku Ekiame Tower',
+                'city' => 'Sumida City',
+                'postcode' => '130-0015',
+                'line_1' => '10',
+                'latitude' => 35.6974261,
+                'longitude' => 139.7943487,
+            ],
+            [
+                'venue' => 'Ryogoku Kokugikan Sumo Arena',
+                'city' => 'Sumida City',
+                'postcode' => '130-0015',
+                'line_1' => '28',
+                'latitude' => 35.6971349,
+                'longitude' => 139.7924822,
+            ],
+        ];
+
+        foreach ($addresses as $address) {
+            $city = $japan->cities()->where('name', $address['city'])->first();
+            $venue = Venue::where('name', $address['venue'])->first();
+
+            $venue->address()->updateOrCreate([], [
+                'country_id' => $japan->id,
+                'state_id' => $tokyo->id,
+                'city_id' => $city->id,
+                'postcode' => $address['postcode'],
+                'line_1' => $address['line_1'],
+                'latitude' => $address['latitude'],
+                'longitude' => $address['longitude'],
+            ]);
+        }
+    }
+
+    protected function japan26Project(): void
     {
         $this->call([Japan26Seeder::class]);
     }
